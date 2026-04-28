@@ -837,6 +837,12 @@ class SiteSettingsUpdate(BaseModel):
     before_after_images: Optional[List[Dict]] = None
     result_images: Optional[List[str]] = None
     bundle_hero_image: Optional[str] = None
+    # Anti-aging kit landscape banner shown on /shop view-all page
+    shop_kit_banner_image: Optional[str] = None
+    shop_kit_banner_eyebrow: Optional[str] = None
+    shop_kit_banner_title: Optional[str] = None
+    shop_kit_banner_subtitle: Optional[str] = None
+    shop_kit_banner_link: Optional[str] = None
     homepage_feature_image: Optional[str] = None  # NEW: editable landscape banner that replaces 3-product hero side panel
     homepage_feature_title: Optional[str] = None
     homepage_feature_subtitle: Optional[str] = None

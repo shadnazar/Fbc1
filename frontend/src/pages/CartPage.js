@@ -288,24 +288,6 @@ function CartPage() {
               </div>
             )}
 
-            {/* Available Coupons — pulled from admin panel only */}
-            {!appliedCoupon && publicCoupons.length > 0 && (
-              <div className="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm" data-testid="cart-public-coupons">
-                <p className="text-sm font-bold text-gray-900 mb-3">Available Coupons</p>
-                <div className="space-y-2">
-                  {publicCoupons.slice(0, 4).map(c => (
-                    <div key={c.code} className="bg-orange-50 border border-orange-200 rounded-xl p-3 flex items-center justify-between" data-testid={`cart-coupon-${c.code}`}>
-                      <div className="min-w-0">
-                        <p className="text-sm font-bold font-mono text-gray-900">{c.code}</p>
-                        <p className="text-xs text-gray-500 mt-0.5 line-clamp-1">{c.description}</p>
-                      </div>
-                      <button onClick={() => applyCouponCode(c.code)} className="bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold px-4 py-2 rounded-xl flex-shrink-0" data-testid={`apply-coupon-${c.code}`}>Apply</button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
             {/* Trust Bar */}
             <div className="bg-gradient-to-r from-green-50 to-teal-50 rounded-2xl p-4 border border-green-100">
               <div className="grid grid-cols-3 gap-3">
@@ -337,7 +319,7 @@ function CartPage() {
               </div>
             )}
 
-            <div className="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
+            <div className="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm" data-testid="cart-coupon-block">
               <p className="text-xs font-bold text-gray-400 uppercase tracking-[0.15em] mb-2">Have a Coupon?</p>
               {appliedCoupon ? (
                 <div className="bg-green-50 border border-green-200 rounded-xl p-3 flex items-center justify-between">
@@ -345,10 +327,30 @@ function CartPage() {
                   <button onClick={removeCoupon} className="text-gray-400 text-xs hover:text-red-500">Remove</button>
                 </div>
               ) : (
-                <div className="flex gap-2">
-                  <input type="text" value={couponCode} onChange={e => setCouponCode(e.target.value.toUpperCase())} placeholder="Enter code" className="flex-1 px-3 py-2.5 border border-gray-200 rounded-xl text-sm bg-stone-50 focus:bg-white focus:ring-2 focus:ring-green-200" />
-                  <button onClick={applyCoupon} className="px-4 py-2.5 bg-gray-900 text-white text-sm font-bold rounded-xl hover:bg-gray-800">Apply</button>
-                </div>
+                <>
+                  <div className="flex gap-2">
+                    <input type="text" value={couponCode} onChange={e => setCouponCode(e.target.value.toUpperCase())} placeholder="Enter code" className="flex-1 px-3 py-2.5 border border-gray-200 rounded-xl text-sm bg-stone-50 focus:bg-white focus:ring-2 focus:ring-green-200" />
+                    <button onClick={applyCoupon} className="px-4 py-2.5 bg-gray-900 text-white text-sm font-bold rounded-xl hover:bg-gray-800">Apply</button>
+                  </div>
+                  {/* Available coupons (admin-published) — tap to apply */}
+                  {publicCoupons.length > 0 && (
+                    <div className="mt-3 pt-3 border-t border-dashed border-gray-200" data-testid="cart-public-coupons">
+                      <p className="text-[11px] font-bold text-gray-500 uppercase tracking-[0.12em] mb-2">Available offers</p>
+                      <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                        {publicCoupons.slice(0, 6).map(c => (
+                          <div key={c.code} className="bg-gradient-to-r from-orange-50 to-amber-50 border border-orange-200 rounded-xl p-2.5 flex items-center gap-2" data-testid={`cart-coupon-${c.code}`}>
+                            <Tag size={14} className="text-orange-500 flex-shrink-0" />
+                            <div className="min-w-0 flex-1">
+                              <p className="text-xs font-bold font-mono text-gray-900 truncate">{c.code}</p>
+                              {c.description && <p className="text-[10px] text-gray-500 mt-0.5 line-clamp-1">{c.description}</p>}
+                            </div>
+                            <button onClick={() => applyCouponCode(c.code)} className="bg-orange-500 hover:bg-orange-600 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg flex-shrink-0" data-testid={`apply-coupon-${c.code}`}>Apply</button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </>
               )}
               {couponError && <p className="text-red-500 text-xs mt-1">{couponError}</p>}
             </div>

@@ -146,9 +146,43 @@ function ShopPage() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
 
+        {/* Anti-Aging Kit Landscape Banner — admin-managed via Settings → shop_kit_banner_image */}
+        {(!nicheParam || nicheParam === 'anti-aging') && settings.shop_kit_banner_image && (
+          <section className="relative mb-8 sm:mb-12 rounded-[24px] overflow-hidden ring-1 ring-emerald-100 shadow-xl shadow-emerald-900/10" data-testid="shop-kit-banner">
+            <Link to={settings.shop_kit_banner_link || '#shop-complete-kit-section'} className="block group">
+              <div className="aspect-[16/5] sm:aspect-[16/4] bg-emerald-50 relative">
+                <img
+                  src={settings.shop_kit_banner_image}
+                  alt={settings.shop_kit_banner_title || 'Anti-Aging Kit'}
+                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
+                />
+                {(settings.shop_kit_banner_title || settings.shop_kit_banner_subtitle) && (
+                  <div className="absolute inset-0 bg-gradient-to-r from-emerald-950/55 via-emerald-900/25 to-transparent flex items-center">
+                    <div className="px-6 sm:px-10 lg:px-14 max-w-2xl text-white">
+                      {settings.shop_kit_banner_eyebrow && (
+                        <p className="text-[10px] sm:text-[11px] tracking-[0.4em] font-black text-amber-300 uppercase mb-2">{settings.shop_kit_banner_eyebrow}</p>
+                      )}
+                      {settings.shop_kit_banner_title && (
+                        <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-black leading-tight tracking-tight">
+                          {settings.shop_kit_banner_title}
+                        </h2>
+                      )}
+                      {settings.shop_kit_banner_subtitle && (
+                        <p className="mt-2 text-sm sm:text-base text-emerald-50/90 max-w-md">
+                          {settings.shop_kit_banner_subtitle}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </Link>
+          </section>
+        )}
+
         {/* COMPLETE KIT — only for anti-aging niche (or no niche filter) */}
         {completeKit && (!nicheParam || nicheParam === 'anti-aging') && (
-          <section className="relative mb-10 sm:mb-14" data-testid="shop-complete-kit-section">
+          <section id="shop-complete-kit-section" className="relative mb-10 sm:mb-14" data-testid="shop-complete-kit-section">
             <div className="text-center mb-6">
               <div className="inline-flex items-center gap-2 mb-3">
                 <span className="h-px w-10 bg-green-600/40" />

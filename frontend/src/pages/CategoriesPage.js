@@ -167,56 +167,80 @@ export default function CategoriesPage() {
           </div>
         ) : (
           <>
-            {/* ANTI-AGING — products */}
-            <NicheSection slug="anti-aging" items={antiAgingProducts}>
-              <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 gap-x-2 sm:gap-x-4 gap-y-6 sm:gap-y-8">
-                {antiAgingProducts.filter(filterFn).map(p => (
-                  <Circle
-                    key={p.slug}
-                    to={`/product/${p.slug}`}
-                    image={p.images?.[0] || ANTIAGING_FALLBACK_IMG[p.slug]}
-                    label={p.short_name || p.name}
-                    accent={NICHES_META['anti-aging'].accent}
-                    icon="🧴"
-                    testId={`cat-circle-${p.slug}`}
-                  />
-                ))}
-              </div>
-            </NicheSection>
+            {(() => {
+              const filteredAA = antiAgingProducts.filter(filterFn);
+              const filteredConcerns = concerns.filter(filterFn);
+              const filteredCosmetics = cosmeticsCats.filter(filterFn);
+              const allEmpty = !filteredAA.length && !filteredConcerns.length && !filteredCosmetics.length;
+              return (
+                <>
+                  {/* ANTI-AGING — products */}
+                  {filteredAA.length > 0 && (
+                    <NicheSection slug="anti-aging" items={filteredAA}>
+                      <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 gap-x-2 sm:gap-x-4 gap-y-6 sm:gap-y-8">
+                        {filteredAA.map(p => (
+                          <Circle
+                            key={p.slug}
+                            to={`/product/${p.slug}`}
+                            image={p.images?.[0] || ANTIAGING_FALLBACK_IMG[p.slug]}
+                            label={p.short_name || p.name}
+                            accent={NICHES_META['anti-aging'].accent}
+                            icon="🧴"
+                            testId={`cat-circle-${p.slug}`}
+                          />
+                        ))}
+                      </div>
+                    </NicheSection>
+                  )}
 
-            {/* SKINCARE — niche-based: skin problems / concerns → /concern/:slug */}
-            <NicheSection slug="skincare" items={concerns}>
-              <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 gap-x-2 sm:gap-x-4 gap-y-6 sm:gap-y-8">
-                {concerns.filter(filterFn).map(c => (
-                  <Circle
-                    key={c.slug}
-                    to={`/concern/${c.slug}`}
-                    image={c.image}
-                    label={c.name}
-                    accent={NICHES_META['skincare'].accent}
-                    icon={c.icon}
-                    testId={`cat-concern-${c.slug}`}
-                  />
-                ))}
-              </div>
-            </NicheSection>
+                  {/* SKINCARE — niche-based: skin problems / concerns → /concern/:slug */}
+                  {filteredConcerns.length > 0 && (
+                    <NicheSection slug="skincare" items={filteredConcerns}>
+                      <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 gap-x-2 sm:gap-x-4 gap-y-6 sm:gap-y-8">
+                        {filteredConcerns.map(c => (
+                          <Circle
+                            key={c.slug}
+                            to={`/concern/${c.slug}`}
+                            image={c.image}
+                            label={c.name}
+                            accent={NICHES_META['skincare'].accent}
+                            icon={c.icon}
+                            testId={`cat-concern-${c.slug}`}
+                          />
+                        ))}
+                      </div>
+                    </NicheSection>
+                  )}
 
-            {/* COSMETICS — categories */}
-            <NicheSection slug="cosmetics" items={cosmeticsCats}>
-              <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 gap-x-2 sm:gap-x-4 gap-y-6 sm:gap-y-8">
-                {cosmeticsCats.filter(filterFn).map(c => (
-                  <Circle
-                    key={c.slug}
-                    to={`/category/${c.slug}`}
-                    image={c.image}
-                    label={c.name}
-                    accent={NICHES_META['cosmetics'].accent}
-                    icon={c.icon}
-                    testId={`cat-circle-${c.slug}`}
-                  />
-                ))}
-              </div>
-            </NicheSection>
+                  {/* COSMETICS — categories */}
+                  {filteredCosmetics.length > 0 && (
+                    <NicheSection slug="cosmetics" items={filteredCosmetics}>
+                      <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 gap-x-2 sm:gap-x-4 gap-y-6 sm:gap-y-8">
+                        {filteredCosmetics.map(c => (
+                          <Circle
+                            key={c.slug}
+                            to={`/category/${c.slug}`}
+                            image={c.image}
+                            label={c.name}
+                            accent={NICHES_META['cosmetics'].accent}
+                            icon={c.icon}
+                            testId={`cat-circle-${c.slug}`}
+                          />
+                        ))}
+                      </div>
+                    </NicheSection>
+                  )}
+
+                  {allEmpty && query.trim() && (
+                    <div className="bg-white rounded-2xl ring-1 ring-stone-200 p-8 text-center">
+                      <p className="text-sm text-stone-500">
+                        No matches for <span className="font-bold text-stone-700">"{query}"</span>. Try a different search.
+                      </p>
+                    </div>
+                  )}
+                </>
+              );
+            })()}
           </>
         )}
       </div>

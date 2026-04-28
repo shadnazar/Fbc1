@@ -828,6 +828,76 @@ function AdminProducts() {
                   <BadgeChips value={editProduct.badges || (editProduct.badge ? [editProduct.badge] : [])} onChange={(arr) => setEditProduct({...editProduct, badges: arr, badge: arr[0] || ''})} />
                   <div><label className="text-xs font-semibold text-gray-500">Tagline</label><input value={editProduct.tagline || ''} onChange={e => setEditProduct({...editProduct, tagline: e.target.value})} className="w-full px-3 py-2 border rounded-lg text-sm" /></div>
                   <div><label className="text-xs font-semibold text-gray-500">Description</label><textarea value={editProduct.description || ''} onChange={e => setEditProduct({...editProduct, description: e.target.value})} className="w-full px-3 py-2 border rounded-lg text-sm" rows={3} /></div>
+
+                  {/* Product Content Block — content rendered on the product detail page */}
+                  <div className="rounded-xl border border-emerald-100 bg-emerald-50/40 p-3 space-y-3" data-testid="edit-content-block">
+                    <div className="flex items-center gap-2">
+                      <Sparkles size={14} className="text-emerald-700" />
+                      <span className="text-xs font-bold text-emerald-900 tracking-wide">PRODUCT CONTENT (shown on product page)</span>
+                    </div>
+                    <div>
+                      <label className="text-xs font-semibold text-gray-500 mb-1 block">Active / Key Ingredients <span className="text-gray-400 font-normal">(press Enter or comma to chip)</span></label>
+                      <IngredientsChipInput
+                        value={editProduct.key_ingredients || ''}
+                        onChange={(v) => setEditProduct({...editProduct, key_ingredients: v})}
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-semibold text-gray-500 mb-1 block">Benefits <span className="text-gray-400 font-normal">(one per line — shown as bullets)</span></label>
+                      <textarea
+                        value={(editProduct.benefits || []).join('\n')}
+                        onChange={e => setEditProduct({...editProduct, benefits: e.target.value.split('\n').map(s => s.trim()).filter(Boolean)})}
+                        className="w-full px-3 py-2 border rounded-lg text-sm font-mono"
+                        rows={4}
+                        placeholder={'Reduces fine lines\nBrightens & evens skin tone\nDeeply hydrates'}
+                        data-testid="edit-benefits"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-semibold text-gray-500 mb-1 block">Full Ingredients List (INCI)</label>
+                      <textarea
+                        value={editProduct.ingredients_full || ''}
+                        onChange={e => setEditProduct({...editProduct, ingredients_full: e.target.value})}
+                        className="w-full px-3 py-2 border rounded-lg text-sm"
+                        rows={3}
+                        placeholder="Aqua, Niacinamide, Glycerin, Sodium Hyaluronate…"
+                        data-testid="edit-ingredients-full"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-semibold text-gray-500 mb-1 block">How to Use</label>
+                      <textarea
+                        value={editProduct.how_to_use || ''}
+                        onChange={e => setEditProduct({...editProduct, how_to_use: e.target.value})}
+                        className="w-full px-3 py-2 border rounded-lg text-sm"
+                        rows={3}
+                        placeholder="Apply to clean, dry skin morning and evening…"
+                        data-testid="edit-how-to-use"
+                      />
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="text-xs font-semibold text-gray-500 mb-1 block">Packaging Size</label>
+                        <input
+                          value={editProduct.size || ''}
+                          onChange={e => setEditProduct({...editProduct, size: e.target.value})}
+                          placeholder="e.g. 30ml / 50g"
+                          className="w-full px-3 py-2 border rounded-lg text-sm"
+                          data-testid="edit-size"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-xs font-semibold text-gray-500 mb-1 block">Brand</label>
+                        <input
+                          value={editProduct.brand || ''}
+                          onChange={e => setEditProduct({...editProduct, brand: e.target.value})}
+                          placeholder="e.g. Celesta Glow"
+                          className="w-full px-3 py-2 border rounded-lg text-sm"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
                   <ImageManager images={editProduct.images || []} onChange={(imgs) => setEditProduct({...editProduct, images: imgs})} label="Product Images" headers={headers} />
 
                   {/* Category + Concerns assignment */}
@@ -1292,6 +1362,21 @@ function AdminProducts() {
               <div><label className="text-xs font-semibold text-gray-500">Hero Subtitle</label><textarea value={editSettings.hero_subtitle || ''} onChange={e => setEditSettings({...editSettings, hero_subtitle: e.target.value})} className="w-full px-3 py-2 border rounded-lg text-sm" rows={2} /></div>
               <ImageManager images={editSettings.hero_banner_image || ''} onChange={(url) => setEditSettings({...editSettings, hero_banner_image: url})} label="Hero Banner Image (under main heading)" single headers={headers} />
               <ImageManager images={editSettings.bundle_hero_image || ''} onChange={(url) => setEditSettings({...editSettings, bundle_hero_image: url})} label="Bundle Kit Image (Complete Anti-Aging Kit)" single headers={headers} />
+
+              {/* NEW: Anti-Aging Kit Landscape Banner (Shop View All page) */}
+              <div className="rounded-xl border border-emerald-100 bg-emerald-50/40 p-3 space-y-2" data-testid="shop-kit-banner-config">
+                <div className="flex items-center gap-2">
+                  <ImageIcon size={14} className="text-emerald-700" />
+                  <span className="text-xs font-bold text-emerald-900 tracking-wide">SHOP "VIEW ALL" — ANTI-AGING KIT BANNER (landscape, top of /shop?niche=anti-aging)</span>
+                </div>
+                <ImageManager images={editSettings.shop_kit_banner_image || ''} onChange={(url) => setEditSettings({...editSettings, shop_kit_banner_image: url})} label="Landscape Banner Image" single headers={headers} />
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <div><label className="text-xs font-semibold text-gray-500">Eyebrow</label><input value={editSettings.shop_kit_banner_eyebrow || ''} onChange={e => setEditSettings({...editSettings, shop_kit_banner_eyebrow: e.target.value})} className="w-full px-3 py-2 border rounded-lg text-sm" placeholder="e.g., Limited offer" /></div>
+                  <div><label className="text-xs font-semibold text-gray-500">Title</label><input value={editSettings.shop_kit_banner_title || ''} onChange={e => setEditSettings({...editSettings, shop_kit_banner_title: e.target.value})} className="w-full px-3 py-2 border rounded-lg text-sm" placeholder="e.g., Complete Anti-Aging Kit" /></div>
+                  <div><label className="text-xs font-semibold text-gray-500">Subtitle</label><input value={editSettings.shop_kit_banner_subtitle || ''} onChange={e => setEditSettings({...editSettings, shop_kit_banner_subtitle: e.target.value})} className="w-full px-3 py-2 border rounded-lg text-sm" placeholder="e.g., 5 products. Save ₹2,896." /></div>
+                </div>
+                <p className="text-[11px] text-gray-500">Shows above the kit on /shop and /shop?niche=anti-aging. Leave image empty to hide.</p>
+              </div>
 
               {/* NEW: Homepage Feature Banner (replaces 3-product side panel on hero) */}
               <div className="rounded-xl border border-green-100 bg-green-50/40 p-3 space-y-2">

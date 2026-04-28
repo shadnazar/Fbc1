@@ -1361,22 +1361,8 @@ function AdminProducts() {
               <div><label className="text-xs font-semibold text-gray-500">Hero Title</label><input value={editSettings.hero_title || ''} onChange={e => setEditSettings({...editSettings, hero_title: e.target.value})} className="w-full px-3 py-2 border rounded-lg text-sm" /></div>
               <div><label className="text-xs font-semibold text-gray-500">Hero Subtitle</label><textarea value={editSettings.hero_subtitle || ''} onChange={e => setEditSettings({...editSettings, hero_subtitle: e.target.value})} className="w-full px-3 py-2 border rounded-lg text-sm" rows={2} /></div>
               <ImageManager images={editSettings.hero_banner_image || ''} onChange={(url) => setEditSettings({...editSettings, hero_banner_image: url})} label="Hero Banner Image (under main heading)" single headers={headers} />
-              <ImageManager images={editSettings.bundle_hero_image || ''} onChange={(url) => setEditSettings({...editSettings, bundle_hero_image: url})} label="Bundle Kit Image (Complete Anti-Aging Kit)" single headers={headers} />
-
-              {/* NEW: Anti-Aging Kit Landscape Banner (Shop View All page) */}
-              <div className="rounded-xl border border-emerald-100 bg-emerald-50/40 p-3 space-y-2" data-testid="shop-kit-banner-config">
-                <div className="flex items-center gap-2">
-                  <ImageIcon size={14} className="text-emerald-700" />
-                  <span className="text-xs font-bold text-emerald-900 tracking-wide">SHOP "VIEW ALL" — ANTI-AGING KIT BANNER (landscape, top of /shop?niche=anti-aging)</span>
-                </div>
-                <ImageManager images={editSettings.shop_kit_banner_image || ''} onChange={(url) => setEditSettings({...editSettings, shop_kit_banner_image: url})} label="Landscape Banner Image" single headers={headers} />
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  <div><label className="text-xs font-semibold text-gray-500">Eyebrow</label><input value={editSettings.shop_kit_banner_eyebrow || ''} onChange={e => setEditSettings({...editSettings, shop_kit_banner_eyebrow: e.target.value})} className="w-full px-3 py-2 border rounded-lg text-sm" placeholder="e.g., Limited offer" /></div>
-                  <div><label className="text-xs font-semibold text-gray-500">Title</label><input value={editSettings.shop_kit_banner_title || ''} onChange={e => setEditSettings({...editSettings, shop_kit_banner_title: e.target.value})} className="w-full px-3 py-2 border rounded-lg text-sm" placeholder="e.g., Complete Anti-Aging Kit" /></div>
-                  <div><label className="text-xs font-semibold text-gray-500">Subtitle</label><input value={editSettings.shop_kit_banner_subtitle || ''} onChange={e => setEditSettings({...editSettings, shop_kit_banner_subtitle: e.target.value})} className="w-full px-3 py-2 border rounded-lg text-sm" placeholder="e.g., 5 products. Save ₹2,896." /></div>
-                </div>
-                <p className="text-[11px] text-gray-500">Shows above the kit on /shop and /shop?niche=anti-aging. Leave image empty to hide.</p>
-              </div>
+              <ImageManager images={editSettings.bundle_hero_image || ''} onChange={(url) => setEditSettings({...editSettings, bundle_hero_image: url})} label="Anti-Aging Kit Landscape Image (Shop View All — top of kit card)" single headers={headers} />
+              <p className="text-[11px] text-gray-500 -mt-2">Use a wide 16:5 or 16:6 landscape image. Shows on /shop and /shop?niche=anti-aging at the top of the Complete Anti-Aging Kit card.</p>
 
               {/* NEW: Homepage Feature Banner (replaces 3-product side panel on hero) */}
               <div className="rounded-xl border border-green-100 bg-green-50/40 p-3 space-y-2">

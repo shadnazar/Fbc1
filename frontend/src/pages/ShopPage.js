@@ -146,40 +146,6 @@ function ShopPage() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
 
-        {/* Anti-Aging Kit Landscape Banner — admin-managed via Settings → shop_kit_banner_image */}
-        {(!nicheParam || nicheParam === 'anti-aging') && settings.shop_kit_banner_image && (
-          <section className="relative mb-8 sm:mb-12 rounded-[24px] overflow-hidden ring-1 ring-emerald-100 shadow-xl shadow-emerald-900/10" data-testid="shop-kit-banner">
-            <Link to={settings.shop_kit_banner_link || '#shop-complete-kit-section'} className="block group">
-              <div className="aspect-[16/5] sm:aspect-[16/4] bg-emerald-50 relative">
-                <img
-                  src={settings.shop_kit_banner_image}
-                  alt={settings.shop_kit_banner_title || 'Anti-Aging Kit'}
-                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
-                />
-                {(settings.shop_kit_banner_title || settings.shop_kit_banner_subtitle) && (
-                  <div className="absolute inset-0 bg-gradient-to-r from-emerald-950/55 via-emerald-900/25 to-transparent flex items-center">
-                    <div className="px-6 sm:px-10 lg:px-14 max-w-2xl text-white">
-                      {settings.shop_kit_banner_eyebrow && (
-                        <p className="text-[10px] sm:text-[11px] tracking-[0.4em] font-black text-amber-300 uppercase mb-2">{settings.shop_kit_banner_eyebrow}</p>
-                      )}
-                      {settings.shop_kit_banner_title && (
-                        <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-black leading-tight tracking-tight">
-                          {settings.shop_kit_banner_title}
-                        </h2>
-                      )}
-                      {settings.shop_kit_banner_subtitle && (
-                        <p className="mt-2 text-sm sm:text-base text-emerald-50/90 max-w-md">
-                          {settings.shop_kit_banner_subtitle}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </Link>
-          </section>
-        )}
-
         {/* COMPLETE KIT — only for anti-aging niche (or no niche filter) */}
         {completeKit && (!nicheParam || nicheParam === 'anti-aging') && (
           <section id="shop-complete-kit-section" className="relative mb-10 sm:mb-14" data-testid="shop-complete-kit-section">
@@ -210,37 +176,40 @@ function ShopPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-12">
-                {/* LEFT — Image */}
-                <div className="lg:col-span-7 relative bg-gradient-to-br from-green-50/50 via-white to-amber-50/40 p-6 sm:p-8 lg:p-10 flex items-center justify-center">
-                  <div className="absolute top-5 left-5 sm:top-7 sm:left-7 z-10">
-                    <div className="bg-amber-400 text-amber-950 font-black text-xs sm:text-sm px-3 py-1.5 rounded-full shadow-lg shadow-amber-900/20 tracking-wide">
-                      SAVE ₹{(completeKit.mrp_total - completeKit.combo_prepaid_price)?.toLocaleString()}
-                    </div>
-                  </div>
-
-                  <div className="relative w-full aspect-[4/3] sm:aspect-[5/4] flex items-center justify-center">
-                    {settings.bundle_hero_image ? (
-                      <img src={settings.bundle_hero_image} alt={completeKit.name} className="absolute inset-0 w-full h-full object-cover" />
-                    ) : (
-                      <div className="grid grid-cols-3 gap-3 w-full max-w-md">
-                        {completeKit.product_slugs?.slice(0,5).map((slug, i) => {
-                          const p = products.find(pr => pr.slug === slug);
-                          return (
-                            <div key={slug} className={`bg-white rounded-2xl shadow-xl shadow-green-900/10 ring-1 ring-green-100 aspect-square flex items-center justify-center overflow-hidden ${i === 0 ? 'col-span-2 row-span-2' : ''}`}>
-                              {p?.images?.[0] ? <img src={p.images[0]} alt={p.short_name} className="w-full h-full object-cover" /> : <Sparkles className="w-8 h-8 text-green-300" />}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
+              {/* TOP — Landscape kit image (admin-managed via Settings → Bundle Kit Image). Falls back to a clean placeholder. */}
+              <div className="relative w-full aspect-[16/6] sm:aspect-[16/5] bg-gradient-to-br from-green-50 via-white to-amber-50/40 overflow-hidden">
+                <div className="absolute top-4 left-4 sm:top-6 sm:left-6 z-10">
+                  <div className="bg-amber-400 text-amber-950 font-black text-xs sm:text-sm px-3 py-1.5 rounded-full shadow-lg shadow-amber-900/20 tracking-wide">
+                    SAVE ₹{(completeKit.mrp_total - completeKit.combo_prepaid_price)?.toLocaleString()}
                   </div>
                 </div>
+                {settings.bundle_hero_image ? (
+                  <img
+                    src={settings.bundle_hero_image}
+                    alt={completeKit.name}
+                    className="absolute inset-0 w-full h-full object-cover"
+                    data-testid="kit-landscape-image"
+                  />
+                ) : (
+                  /* Brand-on placeholder — clean wordmark, no multi-product collage */
+                  <div className="absolute inset-0 flex items-center justify-center text-center px-6">
+                    <div>
+                      <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-white shadow-lg shadow-emerald-900/10 ring-1 ring-emerald-100 mb-4">
+                        <Sparkles className="w-7 h-7 text-emerald-700" />
+                      </div>
+                      <p className="font-heading text-2xl sm:text-3xl font-black text-emerald-900 tracking-tight">{completeKit.name}</p>
+                      <p className="mt-1 text-[11px] tracking-[0.32em] uppercase font-bold text-emerald-700/70">Cleanse · Treat · Hydrate · Protect</p>
+                      <p className="mt-3 text-[10px] text-emerald-700/60">Add a landscape banner from Admin → Settings → Bundle Kit Image</p>
+                    </div>
+                  </div>
+                )}
+              </div>
 
-                {/* RIGHT — Brand emerald details panel */}
-                <div className="lg:col-span-5 p-6 sm:p-8 lg:p-10 bg-gradient-to-br from-green-900 via-green-800 to-green-900 text-white relative">
-                  <div className="absolute inset-0 opacity-20 pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle at 80% 20%, rgba(250,204,21,0.25) 0%, transparent 40%)' }} />
-                  <div className="relative">
+              {/* DETAILS — full-width content under landscape image */}
+              <div className="p-6 sm:p-8 lg:p-10 bg-gradient-to-br from-green-900 via-green-800 to-green-900 text-white relative">
+                <div className="absolute inset-0 opacity-20 pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle at 80% 20%, rgba(250,204,21,0.25) 0%, transparent 40%)' }} />
+                <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10">
+                  <div className="lg:col-span-7">
                     <h3 className="font-heading text-2xl sm:text-3xl font-black leading-tight">{completeKit.name}</h3>
                     <p className="text-sm text-green-100/80 mt-2 leading-relaxed">{completeKit.description}</p>
 
@@ -259,8 +228,10 @@ function ShopPage() {
                         ) : null;
                       })}
                     </div>
+                  </div>
 
-                    <div className="mt-6 pt-5 border-t border-white/15">
+                  <div className="lg:col-span-5 lg:border-l lg:border-white/10 lg:pl-10 flex flex-col justify-center">
+                    <div className="pt-2">
                       <div className="flex items-end gap-3 mb-1">
                         <span className="text-4xl sm:text-5xl font-black text-white tracking-tight">₹{completeKit.combo_prepaid_price?.toLocaleString()}</span>
                         <span className="text-base text-white/40 line-through mb-1.5">₹{completeKit.mrp_total?.toLocaleString()}</span>

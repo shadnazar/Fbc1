@@ -187,13 +187,53 @@ backend:
           agent: "testing"
           comment: "✅ VERIFIED: Customer admin correctly includes popup leads. Phone 9876543210 from claim-discount test appears in /api/admin/customers with source=popup, confirming visitor_leads are properly aggregated in customer admin interface."
 
+  - task: "Coupons — sample coupons (WELCOME50, monthly codes) auto-show on cart"
+    implemented: true
+    working: true
+    file: "/app/backend/migrations.py, /app/backend/routes/products.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "Added migrate_coupons_show_on_cart() — backfills show_on_cart=True + auto-description on existing coupons. /api/coupons/public verified returning 4 sample coupons (WELCOME50/APR26/APRGLOW/MAYEARLY) with descriptions on the cart."
+        - working: true
+          agent: "testing"
+          comment: "✅ VERIFIED: Focused re-test completed successfully. GET /api/coupons/public returns exactly 4 coupons (WELCOME50, APR26, APRGLOW, MAYEARLY) with all required fields. Coupon validation working correctly: WELCOME50 validates with ₹50 discount for cart≥₹499, rejects cart<₹499. APR26 validates with ₹25 discount. Niche separation intact with zero overlap. Site settings GET/PUT working correctly."
+
 frontend:
-  - task: "Shop View-All Anti-Aging Kit — landscape image (no multi-product collage)"
+  - task: "Anti-Aging Kit (Home + Shop View-All) — clean 16:9 image-only layout, no text overlap"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/Homepage.js, /app/frontend/src/pages/ShopPage.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "Replaced multi-product collage on the kit cards. Kit image now occupies a 16:9 landscape band at the top with NO text/badges overlaid. Save ribbon, title, description, what's-inside chips, price + CTA all sit cleanly below the image. Image source: kit.image (combo) || settings.bundle_hero_image (admin Settings)."
+
+  - task: "Skincare concern — inline category filter (no redirect on type tap)"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/pages/ConcernCategoryPage.js, /app/frontend/src/components/CircularCategoryStrip.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "CircularCategoryStrip now accepts onItemClick + activeSlug props. On /concern/{slug}, tapping a product type (Serum / Sunscreen / Eye Care / Night Cream) filters the same page's product grid — no longer redirects to /category/. 'Clear filter' chip resets to all. Verified visually: Anti-aging concern shows 6 products by default, tap Serums → 2 filtered serums."
+
+frontend_legacy:
+  - task: "Shop View-All Anti-Aging Kit — landscape image v1 (superseded by 16:9 image-only refactor)"
     implemented: true
     working: "NA"
     file: "/app/frontend/src/pages/ShopPage.js"
     stuck_count: 0
-    priority: "high"
+    priority: "low"
     needs_retesting: false
     status_history:
         - working: "NA"
@@ -264,3 +304,14 @@ agent_communication:
         5. Site Settings: ✅ bundle_hero_image update/retrieval working correctly
         
         All 22 test cases passed. Backend APIs are production-ready.
+    - agent: "testing"
+      message: |
+        ✅ FOCUSED RE-TEST COMPLETE: All 4 priority areas verified working correctly after recent changes.
+        
+        FOCUSED RE-TEST RESULTS:
+        1. Public Coupons on Cart: ✅ GET /api/coupons/public returns exactly 4 coupons (WELCOME50, APR26, APRGLOW, MAYEARLY) with all required fields (code, discount_type, discount_value, non-empty description, expiry_date)
+        2. Coupon Validation: ✅ WELCOME50 validates correctly (₹50 discount for cart≥₹499, rejects cart<₹499). APR26 validates correctly (₹25 discount for cart≥₹999)
+        3. Niche Separation Sanity: ✅ Zero overlap confirmed across anti-aging (5), skincare (10), cosmetics (12) products
+        4. Site Settings Sanity: ✅ GET /api/site-settings returns dict, PUT /api/admin/site-settings updates bundle_hero_image successfully
+        
+        All 19 focused test cases passed. Backend ready for production.

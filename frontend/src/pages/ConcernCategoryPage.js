@@ -146,18 +146,32 @@ export default function ConcernCategoryPage({ mode = 'concern' }) {
         </div>
       </section>
 
-      {/* CONCERN MODE: CIRCULAR CATEGORY PICKER */}
+      {/* CONCERN MODE: CIRCULAR CATEGORY PICKER (inline filter — no redirect) */}
       {mode === 'concern' && concernCategoryItems.length > 0 && (
         <section className="bg-white border-b border-stone-100">
           <div className="max-w-7xl mx-auto px-3 sm:px-6 py-7 sm:py-10">
             <CircularCategoryStrip
               items={concernCategoryItems}
-              routePrefix="/category"
               title={<>Choose a <span className="italic" style={{ color: accentText }}>product type</span></>}
               subtitle={`For ${head.name.toLowerCase()}`}
               accent={accentText}
               testIdPrefix="concern-cat"
+              onItemClick={(slug) => setActiveCat(prev => prev === slug ? 'all' : slug)}
+              activeSlug={activeCat}
             />
+            {activeCat !== 'all' && (
+              <div className="flex items-center justify-center mt-4">
+                <button
+                  type="button"
+                  onClick={() => setActiveCat('all')}
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold border bg-white hover:bg-stone-50 transition-colors"
+                  style={{ color: accentText, borderColor: accentText }}
+                  data-testid="concern-cat-clear"
+                >
+                  Clear filter — show all {head.name.toLowerCase()} products
+                </button>
+              </div>
+            )}
           </div>
         </section>
       )}

@@ -17,7 +17,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
  *  - On ≥sm: horizontal scroll with previous/next arrows on hover
  *  - Each circle: gradient ring + image inside + label below
  */
-export default function CircularCategoryStrip({ items, routePrefix, title, subtitle, accent = '#16a34a', testIdPrefix = 'cat-strip' }) {
+export default function CircularCategoryStrip({ items, routePrefix, title, subtitle, accent = '#16a34a', testIdPrefix = 'cat-strip', onItemClick, activeSlug }) {
   const scrollRef = useRef(null);
   const [scrollState, setScrollState] = useState({ canPrev: false, canNext: true });
 
@@ -105,6 +105,8 @@ export default function CircularCategoryStrip({ items, routePrefix, title, subti
                 toColor={toColor}
                 accent={accent}
                 testIdPrefix={testIdPrefix}
+                onItemClick={onItemClick}
+                isActive={activeSlug === it.slug}
               />
             );
           })}
@@ -115,19 +117,17 @@ export default function CircularCategoryStrip({ items, routePrefix, title, subti
 }
 
 
-function CircleItem({ item: it, routePrefix, fromColor, toColor, accent, testIdPrefix }) {
+function CircleItem({ item: it, routePrefix, fromColor, toColor, accent, testIdPrefix, onItemClick, isActive }) {
   const [errored, setErrored] = useState(false);
   const showFallback = !it.image || errored;
-  return (
-    <Link
-      to={`${routePrefix}/${it.slug}`}
-      className="group flex-shrink-0 flex flex-col items-center snap-start w-[72px] sm:w-[100px] md:w-[110px] focus:outline-none"
-      data-testid={`${testIdPrefix}-${it.slug}`}
-    >
+
+  // Inner visual content (shared by Link and button variants)
+  const inner = (
+    <>
       <div className="relative">
         <div
-          className="rounded-full p-[3px] transition-all duration-300 group-hover:scale-105"
-          style={{ background: `linear-gradient(135deg, ${fromColor} 0%, ${toColor} 100%)` }}
+          className={`rounded-full p-[3px] transition-all duration-300 group-hover:scale-105 ${isActive ? 'ring-2 ring-offset-2' : ''}`}
+          style={{ background: `linear-gradient(135deg, ${fromColor} 0%, ${toColor} 100%)`, ...(isActive ? { '--tw-ring-color': accent } : {}) }}
         >
           <div className="rounded-full p-[2px] bg-white">
             <div
@@ -158,7 +158,7 @@ function CircleItem({ item: it, routePrefix, fromColor, toColor, accent, testIdP
         />
       </div>
       <div className="mt-2 text-center w-full">
-        <p className="text-[10px] sm:text-[11px] md:text-[12px] font-bold leading-tight text-gray-800 group-hover:text-gray-900 line-clamp-2 min-h-[28px]">
+        <p className={`text-[10px] sm:text-[11px] md:text-[12px] font-bold leading-tight line-clamp-2 min-h-[28px] ${isActive ? '' : 'text-gray-800 group-hover:text-gray-900'}`} style={isActive ? { color: accent } : undefined}>
           {it.name}
         </p>
         {it.tagline && (
@@ -167,6 +167,32 @@ function CircleItem({ item: it, routePrefix, fromColor, toColor, accent, testIdP
           </p>
         )}
       </div>
+    </>
+  );
+
+  // Inline filter mode — onItemClick callback (no navigation)
+  if (typeof onItemClick === 'function') {
+    return (
+      <button
+        type="button"
+        onClick={() => onItemClick(it.slug)}
+        className="group flex-shrink-0 flex flex-col items-center snap-start w-[72px] sm:w-[100px] md:w-[110px] focus:outline-none"
+        data-testid={`${testIdPrefix}-${it.slug}`}
+        aria-pressed={isActive}
+      >
+        {inner}
+      </button>
+    );
+  }
+
+  // Default — navigation Link
+  return (
+    <Link
+      to={`${routePrefix}/${it.slug}`}
+      className="group flex-shrink-0 flex flex-col items-center snap-start w-[72px] sm:w-[100px] md:w-[110px] focus:outline-none"
+      data-testid={`${testIdPrefix}-${it.slug}`}
+    >
+      {inner}
     </Link>
   );
 }

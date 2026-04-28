@@ -176,13 +176,8 @@ function ShopPage() {
                 </div>
               </div>
 
-              {/* TOP — Landscape kit image (admin-managed via Settings → Bundle Kit Image). Falls back to a clean placeholder. */}
-              <div className="relative w-full aspect-[16/6] sm:aspect-[16/5] bg-gradient-to-br from-green-50 via-white to-amber-50/40 overflow-hidden">
-                <div className="absolute top-4 left-4 sm:top-6 sm:left-6 z-10">
-                  <div className="bg-amber-400 text-amber-950 font-black text-xs sm:text-sm px-3 py-1.5 rounded-full shadow-lg shadow-amber-900/20 tracking-wide">
-                    SAVE ₹{(completeKit.mrp_total - completeKit.combo_prepaid_price)?.toLocaleString()}
-                  </div>
-                </div>
+              {/* TOP — Landscape kit image (admin-managed via Settings → Bundle Kit Image). Image-only — no text overlay. */}
+              <div className="relative w-full aspect-[16/9] bg-gradient-to-br from-green-50 via-white to-amber-50/40 overflow-hidden">
                 {settings.bundle_hero_image ? (
                   <img
                     src={settings.bundle_hero_image}
@@ -191,15 +186,10 @@ function ShopPage() {
                     data-testid="kit-landscape-image"
                   />
                 ) : (
-                  /* Brand-on placeholder — clean wordmark, no multi-product collage */
-                  <div className="absolute inset-0 flex items-center justify-center text-center px-6">
-                    <div>
-                      <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-white shadow-lg shadow-emerald-900/10 ring-1 ring-emerald-100 mb-4">
-                        <Sparkles className="w-7 h-7 text-emerald-700" />
-                      </div>
-                      <p className="font-heading text-2xl sm:text-3xl font-black text-emerald-900 tracking-tight">{completeKit.name}</p>
-                      <p className="mt-1 text-[11px] tracking-[0.32em] uppercase font-bold text-emerald-700/70">Cleanse · Treat · Hydrate · Protect</p>
-                      <p className="mt-3 text-[10px] text-emerald-700/60">Add a landscape banner from Admin → Settings → Bundle Kit Image</p>
+                  /* Minimal placeholder — no text. Just a soft brand mark when admin hasn't uploaded yet. */
+                  <div className="absolute inset-0 flex items-center justify-center" data-testid="kit-image-placeholder">
+                    <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-white shadow-md ring-1 ring-emerald-100 opacity-60">
+                      <Sparkles className="w-7 h-7 text-emerald-700/70" />
                     </div>
                   </div>
                 )}

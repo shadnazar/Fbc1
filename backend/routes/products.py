@@ -1272,9 +1272,12 @@ async def generate_monthly_coupons():
     next_month = months[now.month % 12]
     
     monthly_coupons = [
-        {"code": f"{current_month}{now.year % 100}", "discount_type": "fixed", "discount_value": 25, "min_order_amount": 499, "max_uses": 5000},
-        {"code": f"{current_month}GLOW", "discount_type": "fixed", "discount_value": 30, "min_order_amount": 799, "max_uses": 3000},
-        {"code": f"{next_month}EARLY", "discount_type": "fixed", "discount_value": 20, "min_order_amount": 499, "max_uses": 2000},
+        {"code": f"{current_month}{now.year % 100}", "discount_type": "fixed", "discount_value": 25, "min_order_amount": 499, "max_uses": 5000,
+         "show_on_cart": True, "description": f"Flat ₹25 OFF on orders above ₹499 (this month only)"},
+        {"code": f"{current_month}GLOW", "discount_type": "fixed", "discount_value": 30, "min_order_amount": 799, "max_uses": 3000,
+         "show_on_cart": True, "description": f"Flat ₹30 OFF on orders above ₹799"},
+        {"code": f"{next_month}EARLY", "discount_type": "percentage", "discount_value": 10, "min_order_amount": 499, "max_uses": 2000,
+         "show_on_cart": True, "description": "10% OFF early-bird offer"},
     ]
     
     for coupon in monthly_coupons:
@@ -1288,6 +1291,15 @@ async def generate_monthly_coupons():
             coupon["auto_generated"] = True
             await db.coupons.insert_one(coupon)
             logging.info(f"Auto-generated monthly coupon: {coupon['code']}")
+        else:
+            # Backfill show_on_cart on legacy auto-gen coupons so they appear on the cart UI
+            patch = {}
+            if existing.get("show_on_cart") is None:
+                patch["show_on_cart"] = True
+            if not existing.get("description"):
+                patch["description"] = coupon.get("description", "")
+            if patch:
+                await db.coupons.update_one({"code": coupon["code"]}, {"$set": patch})
     
     # Ensure WELCOME50 exists
     if not await db.coupons.find_one({"code": "WELCOME50"}):
@@ -1295,6 +1307,15 @@ async def generate_monthly_coupons():
         await db.coupons.insert_one({
             "code": "WELCOME50", "discount_type": "fixed", "discount_value": 50,
             "min_order_amount": 499, "max_uses": 99999, "used_count": 0, "is_active": True,
+            "show_on_cart": True, "description": "Flat ₹50 OFF on your first order (above ₹499)",
             "created_at": now.isoformat(), "expiry_date": (now + timedelta(days=365)).isoformat()
         })
         logging.info("Created WELCOME50 coupon")
+    else:
+        # Backfill show_on_cart for the existing WELCOME50 if missing
+        existing = await db.coupons.find_one({"code": "WELCOME50"})
+        if existing and existing.get("show_on_cart") is None:
+            await db.coupons.update_one(
+                {"code": "WELCOME50"},
+                {"$set": {"show_on_cart": True, "description": "Flat ₹50 OFF on your first order (above ₹499)"}}
+            )

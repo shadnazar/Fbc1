@@ -440,6 +440,31 @@ async def migrate_minimum_reviews_count(db):
     return updated
 
 
+async def migrate_coupons_show_on_cart(db):
+    """Ensure auto-generated coupons (WELCOME50, monthly codes) have show_on_cart=True
+    so they appear on the cart page. Backfill missing descriptions too."""
+    cursor = db.coupons.find({}, {"_id": 0})
+    backfilled = 0
+    async for c in cursor:
+        patch = {}
+        if c.get("show_on_cart") is None:
+            patch["show_on_cart"] = True
+        if not c.get("description"):
+            dv = c.get("discount_value", 0)
+            if c.get("discount_type") == "percentage":
+                desc = f"{int(dv)}% OFF"
+            else:
+                desc = f"Flat ₹{int(dv)} OFF"
+            if c.get("min_order_amount"):
+                desc += f" on orders above ₹{int(c['min_order_amount'])}"
+            patch["description"] = desc
+        if patch:
+            await db.coupons.update_one({"code": c["code"]}, {"$set": patch})
+            backfilled += 1
+    if backfilled:
+        logging.info(f"[migration] coupons: backfilled show_on_cart/description on {backfilled} coupons")
+
+
 async def run_all_migrations(db):
     """Run all migrations on startup. Safe to run repeatedly."""
     try:
@@ -449,6 +474,7 @@ async def run_all_migrations(db):
         await migrate_product_inventory(db)
         await migrate_concern_category_niche(db)
         await migrate_minimum_reviews_count(db)
+        await migrate_coupons_show_on_cart(db)
         await auto_flip_launched_products(db)
         logging.info("[migration] All migrations completed successfully")
     except Exception as e:

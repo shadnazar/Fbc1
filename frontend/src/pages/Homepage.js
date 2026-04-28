@@ -165,48 +165,32 @@ function Homepage() {
               {/* Animated shimmer line */}
               <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-amber-300/70 to-transparent" />
 
-              <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-0">
-                {/* LEFT — Product visual + decorations */}
-                <div className="relative lg:col-span-5 aspect-[4/3] lg:aspect-auto bg-gradient-to-br from-emerald-50 via-amber-50/40 to-emerald-50 flex items-center justify-center overflow-hidden">
-                  {/* Premium savings ribbon */}
-                  <div className="absolute top-4 left-4 z-10">
-                    <div className="relative bg-gradient-to-r from-amber-400 via-amber-500 to-orange-400 text-emerald-950 font-black text-[10px] sm:text-[11px] px-3 py-1.5 rounded-full shadow-lg shadow-amber-700/30 tracking-[0.16em] uppercase ring-1 ring-amber-300/60">
-                      <span className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(255,255,255,0.5),transparent_60%)] rounded-full pointer-events-none" />
-                      <span className="relative">Save ₹{(kit.mrp_total - kit.combo_prepaid_price)?.toLocaleString()}</span>
-                    </div>
-                  </div>
+              {/* TOP — 16:9 landscape kit image (admin-managed). Image only, no text overlap. */}
+              {(kit.image || settings.bundle_hero_image) && (
+                <div className="relative w-full aspect-[16/9] bg-emerald-50 overflow-hidden">
+                  <img
+                    src={kit.image || settings.bundle_hero_image}
+                    alt={kit.name}
+                    className="absolute inset-0 w-full h-full object-cover group-hover/kit:scale-[1.02] transition-transform duration-700"
+                    data-testid="home-kit-image"
+                  />
+                </div>
+              )}
 
-                  {/* Product image OR rich placeholder — image fills the panel edge-to-edge */}
-                  {kit.image ? (
-                    <img src={kit.image} alt={kit.name} className="absolute inset-0 w-full h-full object-cover z-[2] group-hover/kit:scale-[1.04] transition-transform duration-700" />
-                  ) : (
-                    <div className="relative z-[2] flex flex-col items-center justify-center text-center p-6 sm:p-8">
-                      {/* Stacked product circles representing 5 items */}
-                      <div className="flex items-center justify-center -space-x-3 mb-4">
-                        {[
-                          { bg: 'from-emerald-200 to-emerald-300', icon: '🧴' },
-                          { bg: 'from-amber-200 to-amber-300', icon: '🌿' },
-                          { bg: 'from-rose-200 to-rose-300', icon: '✨' },
-                          { bg: 'from-emerald-300 to-emerald-400', icon: '💧' },
-                          { bg: 'from-amber-300 to-orange-300', icon: '☀️' },
-                        ].map((c, i) => (
-                          <div key={i} className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br ${c.bg} ring-4 ring-white shadow-md flex items-center justify-center text-xl sm:text-2xl`} style={{ zIndex: 5 - i }}>
-                            {c.icon}
-                          </div>
-                        ))}
-                      </div>
-                      <p className="text-[10px] sm:text-[11px] font-black tracking-[0.28em] text-emerald-700 uppercase">Complete Routine</p>
-                      <p className="text-[10px] sm:text-[11px] mt-0.5 text-emerald-600/70 font-medium">Cleanse · Treat · Hydrate · Protect</p>
-                    </div>
-                  )}
+              {/* CONTENT — sits below the image, no overlap */}
+              <div className="relative p-6 sm:p-8 lg:p-10 text-white">
+                {/* Savings ribbon — top of content (no longer over the image) */}
+                <div className="inline-flex mb-4">
+                  <div className="relative bg-gradient-to-r from-amber-400 via-amber-500 to-orange-400 text-emerald-950 font-black text-[10px] sm:text-[11px] px-3 py-1.5 rounded-full shadow-lg shadow-amber-700/30 tracking-[0.16em] uppercase ring-1 ring-amber-300/60">
+                    <span className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(255,255,255,0.5),transparent_60%)] rounded-full pointer-events-none" />
+                    <span className="relative">Save ₹{(kit.mrp_total - kit.combo_prepaid_price)?.toLocaleString()}</span>
+                  </div>
                 </div>
 
-                {/* RIGHT — Content */}
-                <div className="relative lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-center text-white">
-                  {/* Title */}
-                  <h3 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-black leading-[1.1] mb-2 sm:mb-3 tracking-tight">
-                    {kit.name}
-                  </h3>
+                {/* Title */}
+                <h3 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-black leading-[1.1] mb-2 sm:mb-3 tracking-tight">
+                  {kit.name}
+                </h3>
 
                   <p className="text-xs sm:text-sm text-emerald-100/80 mb-4 sm:mb-5 leading-relaxed line-clamp-2 max-w-xl">{kit.description}</p>
 
@@ -284,7 +268,6 @@ function Homepage() {
                     <span className="flex items-center gap-1.5"><Sparkles size={11} className="text-amber-300" /> Free skin analysis</span>
                   </div>
                 </div>
-              </div>
 
               {/* Bottom shimmer line */}
               <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-amber-300/70 to-transparent" />

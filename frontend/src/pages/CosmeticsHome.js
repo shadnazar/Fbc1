@@ -1,6 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import axios from 'axios';
 import { ArrowRight, ChevronRight, Flame, Sparkles } from 'lucide-react';
 import SearchBar from '../components/SearchBar';
 import TrustStrip from '../components/TrustStrip';
@@ -10,6 +9,7 @@ import CircularCategoryStrip from '../components/CircularCategoryStrip';
 import { DermatologistSection, FaqSection } from '../components/NicheSections';
 import ReviewsCarousel from '../components/ReviewsCarousel';
 import { ProductCard } from './ConcernCategoryPage';
+import { cachedGet } from '../utils/apiCache';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const FALLBACK = {
@@ -38,12 +38,14 @@ export default function CosmeticsHome() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let cancelled = false;
     Promise.all([
-      axios.get(`${API}/api/products?niche=cosmetics`),
-      axios.get(`${API}/api/categories`),
-      axios.get(`${API}/api/site-settings`),
+      cachedGet(`${API}/api/products?niche=cosmetics`),
+      cachedGet(`${API}/api/categories`),
+      cachedGet(`${API}/api/site-settings`),
     ])
       .then(([p, c, s]) => {
+        if (cancelled) return;
         setProducts(p.data || []);
         setCategories((c.data || [])
           .filter(x => x.niche === 'cosmetics' || x.group === 'cosmetics')
@@ -56,7 +58,8 @@ export default function CosmeticsHome() {
         );
         setSettings(s.data || {});
       })
-      .finally(() => setLoading(false));
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
   }, []);
 
   const niche = (settings?.niche_settings && settings.niche_settings['cosmetics']) || FALLBACK;

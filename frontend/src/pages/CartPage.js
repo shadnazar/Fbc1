@@ -119,6 +119,28 @@ function CartPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cartData?.subtotal]);
 
+  // Listen for the popup-claim event so a coupon claimed AFTER the cart loaded
+  // is applied immediately without requiring a refresh.
+  useEffect(() => {
+    const onClaimed = (e) => {
+      if (appliedCoupon) return;
+      const code = (e?.detail?.code || localStorage.getItem('discountCode') || '').toUpperCase();
+      if (!code) return;
+      applyCouponCode(code).catch(() => {});
+    };
+    const onStorage = (e) => {
+      if (e.key !== 'discountCode' && e.key !== 'discountClaimed') return;
+      onClaimed();
+    };
+    window.addEventListener('discountClaimed', onClaimed);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener('discountClaimed', onClaimed);
+      window.removeEventListener('storage', onStorage);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [appliedCoupon, cartData?.subtotal]);
+
   const updateQuantity = (index, delta) => { const cart = getCart(); cart.items[index].quantity = Math.max(1, (cart.items[index].quantity || 1) + delta); saveCart(cart); validateCart(); };
   const removeItem = (index) => { const cart = getCart(); cart.items.splice(index, 1); saveCart(cart); validateCart(); };
   const addUpsellToCart = (slug) => { const cart = getCart(); const e = cart.items.find(i => i.product_slug === slug); if (e) e.quantity += 1; else cart.items.push({ product_slug: slug, quantity: 1 }); saveCart(cart); validateCart(); };

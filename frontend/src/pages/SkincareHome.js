@@ -1,6 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import axios from 'axios';
 import { ArrowRight, ChevronRight, Flame, Sparkles } from 'lucide-react';
 import SearchBar from '../components/SearchBar';
 import TrustStrip from '../components/TrustStrip';
@@ -10,6 +9,7 @@ import CircularCategoryStrip from '../components/CircularCategoryStrip';
 import { DermatologistSection, FaqSection } from '../components/NicheSections';
 import ReviewsCarousel from '../components/ReviewsCarousel';
 import { ProductCard } from './ConcernCategoryPage';
+import { cachedGet } from '../utils/apiCache';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const FALLBACK = {
@@ -38,13 +38,20 @@ export default function SkincareHome() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let cancelled = false;
     Promise.all([
-      axios.get(`${API}/api/products?niche=skincare`),
-      axios.get(`${API}/api/concerns`),
-      axios.get(`${API}/api/site-settings`),
+      cachedGet(`${API}/api/products?niche=skincare`),
+      cachedGet(`${API}/api/concerns`),
+      cachedGet(`${API}/api/site-settings`),
     ])
-      .then(([p, c, s]) => { setProducts(p.data || []); setConcerns(c.data || []); setSettings(s.data || {}); })
-      .finally(() => setLoading(false));
+      .then(([p, c, s]) => {
+        if (cancelled) return;
+        setProducts(p.data || []);
+        setConcerns(c.data || []);
+        setSettings(s.data || {});
+      })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
   }, []);
 
   const niche = (settings?.niche_settings && settings.niche_settings['skincare']) || FALLBACK;

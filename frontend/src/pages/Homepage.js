@@ -10,6 +10,7 @@ import HeroCarousel from '../components/HeroCarousel'; // eslint-disable-line no
 import { ProductCard } from './ConcernCategoryPage';
 import { playCartSound } from '../utils/cartSound';
 import ReviewsCarousel from '../components/ReviewsCarousel';
+import { cachedGet } from '../utils/apiCache';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const ACCENT = '#0f766e';
@@ -77,13 +78,22 @@ function Homepage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let cancelled = false;
     Promise.all([
-      axios.get(`${API}/api/products?niche=anti-aging`),
-      axios.get(`${API}/api/combos`),
-      axios.get(`${API}/api/site-settings`),
+      cachedGet(`${API}/api/products?niche=anti-aging`),
+      cachedGet(`${API}/api/combos`),
+      cachedGet(`${API}/api/site-settings`),
     ])
-      .then(([p, c, s]) => { setProducts(p.data || []); setCombos(c.data || []); setSettings(s.data || {}); })
-      .finally(() => setLoading(false));
+      .then(([p, c, s]) => {
+        if (cancelled) return;
+        setProducts(p.data || []);
+        setCombos(c.data || []);
+        setSettings(s.data || {});
+        // If everything came from cache we can drop the loader instantly
+        if (p.fromCache && c.fromCache && s.fromCache) setLoading(false);
+      })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
   }, []);
 
   // Per-niche customization (admin-editable). Falls back to hardcoded defaults if missing.

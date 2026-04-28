@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import BackButton from '../components/BackButton';
 import { Link, useSearchParams } from 'react-router-dom';
-import axios from 'axios';
 import { Star, ShoppingCart, Sparkles, ChevronRight, Package, Check, Clock, ArrowRight, Truck, Shield, Filter, Heart, Share2, BadgeCheck, Eye, Flame, Award } from 'lucide-react'; // eslint-disable-line no-unused-vars
 import { addToCart, addComboToCart } from './Homepage';
 import { ProductCard } from './ConcernCategoryPage';
 import AddToBagButton from '../components/AddToBagButton';
 import { shareProduct } from '../utils/shareProduct';
+import { cachedGet } from '../utils/apiCache';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -35,22 +35,25 @@ function ShopPage() {
   const [filter, setFilter] = useState('all');
 
   useEffect(() => {
+    let cancelled = false;
     (async () => {
       try {
         const productsUrl = nicheParam
           ? `${API}/api/products?niche=${encodeURIComponent(nicheParam)}`
           : `${API}/api/products`;
         const [prodRes, comboRes, settRes] = await Promise.all([
-          axios.get(productsUrl),
-          axios.get(`${API}/api/combos`),
-          axios.get(`${API}/api/site-settings`),
+          cachedGet(productsUrl),
+          cachedGet(`${API}/api/combos`),
+          cachedGet(`${API}/api/site-settings`),
         ]);
+        if (cancelled) return;
         setProducts(prodRes.data);
         setCombos(comboRes.data);
         setSettings(settRes.data);
       } catch (err) { console.error(err); }
-      setLoading(false);
+      if (!cancelled) setLoading(false);
     })();
+    return () => { cancelled = true; };
   }, [nicheParam]);
 
   const completeKit = combos.find(c => c.combo_id === (nicheMeta?.kitId || 'complete-anti-aging-kit'));

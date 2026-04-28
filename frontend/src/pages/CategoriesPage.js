@@ -1,9 +1,9 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import BackButton from '../components/BackButton';
 import { Link } from 'react-router-dom';
-import axios from 'axios';
 import { Search } from 'lucide-react';
 import { prefetchHandlers } from '../utils/routePrefetch';
+import { cachedGet } from '../utils/apiCache';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -110,13 +110,20 @@ export default function CategoriesPage() {
   const [query, setQuery] = useState('');
 
   useEffect(() => {
+    let cancelled = false;
     Promise.all([
-      axios.get(`${API}/api/categories`),
-      axios.get(`${API}/api/concerns`),
-      axios.get(`${API}/api/products`),
+      cachedGet(`${API}/api/categories`),
+      cachedGet(`${API}/api/concerns`),
+      cachedGet(`${API}/api/products`),
     ])
-      .then(([c, cn, p]) => { setCategories(c.data || []); setConcerns(cn.data || []); setProducts(p.data || []); })
-      .finally(() => setLoading(false));
+      .then(([c, cn, p]) => {
+        if (cancelled) return;
+        setCategories(c.data || []);
+        setConcerns(cn.data || []);
+        setProducts(p.data || []);
+      })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
   }, []);
 
   const cosmeticsCats = useMemo(

@@ -9,6 +9,7 @@ import CircularCategoryStrip from '../components/CircularCategoryStrip';
 import { getProductBrand } from '../utils/brand';
 import { prefetchHandlers } from '../utils/routePrefetch';
 import { shareProduct } from '../utils/shareProduct';
+import { cachedGet } from '../utils/apiCache';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -32,23 +33,26 @@ export default function ConcernCategoryPage({ mode = 'concern' }) {
   const [activeCat, setActiveCat] = useState('all');
 
   useEffect(() => {
+    let cancelled = false;
     setLoading(true);
     setActiveCat('all');
     const calls = [
       mode === 'concern'
-        ? axios.get(`${API}/api/concerns/${slug}`)
-        : axios.get(`${API}/api/categories/${slug}`),
+        ? cachedGet(`${API}/api/concerns/${slug}`)
+        : cachedGet(`${API}/api/categories/${slug}`),
     ];
     if (mode === 'concern') {
-      calls.push(axios.get(`${API}/api/categories`));
+      calls.push(cachedGet(`${API}/api/categories`));
     }
     Promise.all(calls)
       .then(([main, cats]) => {
+        if (cancelled) return;
         setData(main.data);
         if (cats) setAllCategories(cats.data || []);
       })
-      .catch(() => setData(null))
-      .finally(() => setLoading(false));
+      .catch(() => { if (!cancelled) setData(null); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
   }, [slug, mode]);
 
   const products = data?.products || [];
@@ -160,15 +164,22 @@ export default function ConcernCategoryPage({ mode = 'concern' }) {
               activeSlug={activeCat}
             />
             {activeCat !== 'all' && (
-              <div className="flex items-center justify-center mt-4">
+              <div className="flex items-center justify-center mt-5">
                 <button
                   type="button"
                   onClick={() => setActiveCat('all')}
-                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold border bg-white hover:bg-stone-50 transition-colors"
-                  style={{ color: accentText, borderColor: accentText }}
+                  className="group inline-flex items-center gap-2 pl-4 pr-3 py-2 rounded-full text-xs sm:text-[13px] font-bold bg-white shadow-sm shadow-emerald-900/5 hover:shadow-md hover:shadow-emerald-900/10 ring-1 ring-stone-200 hover:ring-emerald-200 hover:bg-emerald-50/50 transition-all"
+                  style={{ color: accentText }}
                   data-testid="concern-cat-clear"
                 >
-                  Clear filter — show all {head.name.toLowerCase()} products
+                  <span className="inline-flex items-center justify-center w-4 h-4 rounded-full" style={{ backgroundColor: accentText, color: '#fff' }}>
+                    <svg width="9" height="9" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M2 2L10 10M10 2L2 10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                    </svg>
+                  </span>
+                  <span>Showing <span className="capitalize">{(concernCategoryItems.find(i => i.slug === activeCat) || {}).name || activeCat}</span></span>
+                  <span className="text-stone-400 font-medium hidden sm:inline">·</span>
+                  <span className="text-stone-500 font-medium hidden sm:inline">tap to clear</span>
                 </button>
               </div>
             )}

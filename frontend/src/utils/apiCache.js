@@ -54,6 +54,17 @@ export async function cachedGet(url, options = {}) {
   return { data: value, fromCache: false };
 }
 
+/**
+ * Synchronous peek — return cached value if fresh, else null.
+ * Use to seed initial component state so pages render instantly on revisit.
+ */
+export function peek(url, params) {
+  const key = buildKey(url, params);
+  const hit = cache.get(key);
+  if (hit && hit.expiresAt > Date.now()) return hit.value;
+  return null;
+}
+
 // Invalidate a specific URL (with optional params) or a prefix.
 export function invalidate(urlOrPrefix, params) {
   if (params !== undefined) {
